@@ -29,3 +29,18 @@ Rather than leave an assessor to pick one out of a long document:
 
 ---
 
+## The concession first
+
+**Air-gapped Stellar QR signing ships today**, xBull with a Keystone 3 Pro, end to end. **We do not claim the transport is missing.**
+
+The claim is narrowed to the case that is actually ours: **a dead zone with no cellular carrier.** A handset with a bearer but no data plan is already served by Stax, because **USSD needs a carrier and a camera needs nothing.**
+
+What is missing is a **counterparty model on the phone the customer already owns**, and it is four things:
+
+1. **SEP-7 standardises only the forward hop.** Its one return channel is an HTTP callback, which needs the signer online, so the return hop has to come from outside Stellar (BC-UR).
+2. **The obvious implementation is an account-takeover vector.** A signature covers the whole transaction, so an operation stapled behind the payment hands the merchant the account. **We ran it on testnet and it succeeded.**
+3. **The kit's air-gap seam is occupied by a hot wallet**, not a camera path.
+4. **The signing surface is incomplete in two measured ways:** *what* a signature authorises, and *when* it stops being valid: a window **none of the five software signing surfaces whose source we read renders.**
+
+---
+
