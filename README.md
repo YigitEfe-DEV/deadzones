@@ -69,3 +69,17 @@ Verified against the published tarball: 14 declare `HOT_WALLET`, ledger and trez
 
 ---
 
+## Non-custodial, and what that does not cover
+
+The key carried to the counter is a **weight-1 second signer generated on the device and never leaving it.** The account's **master key never enters our software at any point.**
+
+Generation is `crypto.getRandomValues()` → BIP-39/SEP-5 → AES-GCM with PBKDF2 at 600k iterations → IndexedDB. On the device. Always.
+
+That signer **can spend the balance**, **cannot change who controls the account**, and **is deleted by the master key in one operation**,
+
+> **unless that signer has first bricked the account's sequence number.**
+
+That is the residual risk, and it sits in the objective sentence rather than in an appendix. The floor stops *takeover*; it does not stop *every permanent effect*. The two the consensus threshold model cannot close are named in full, closed by an operation allowlist with a committed fixture and a build-breaking CI job, and the remaining adversary is one who has **stolen the device and broken the PIN**, which is not in the threat model of any Stellar wallet.
+
+---
+
