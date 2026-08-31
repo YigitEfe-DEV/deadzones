@@ -95,3 +95,31 @@ That is the residual risk, and it sits in the objective sentence rather than in 
 
 ---
 
+## The exchange
+
+```mermaid
+sequenceDiagram
+    participant M as Merchant app
+    participant Q as Screen and camera
+    participant C as Customer handset
+    participant A as Air-gap module
+    participant N as Stellar
+
+    M->>Q: SEP-7 payment request as a QR
+    Q->>C: the camera reads it, no radio
+    Note over C: airplane mode stays on the whole time
+    C->>A: render what it authorises and when it expires
+    A-->>C: operation allowlist, or refuse
+    A-->>C: weight-1 second signer, generated on the device
+    Note over A,C: the master key never enters our software
+    C->>Q: signature as an animated BC-UR QR
+    Q->>M: the merchant camera reads it back
+    M->>N: submit and pay the fee (CAP-15)
+    Note over M,N: the customer pays zero fee
+    N--xM: amount edited after signing returns tx_bad_auth
+```
+
+The customer **pays zero fee**. The merchant submits **inside a window measured in minutes**, 300 s default, 600 s ceiling, bound to a CI job rather than to an adjective.
+
+---
+
