@@ -131,3 +131,18 @@ The customer **pays zero fee**. The merchant submits **inside a window measured 
 
 ---
 
+## What this proves, and what it doesn't
+
+| | Status |
+|---|---|
+| Offline signing, air-gap maintained end to end | **the deliverable**, one unedited take |
+| Amount edited after signing | **returns `tx_bad_auth`**, failure path 1, proven |
+| The setup flow | **online, once.** Not offline, and listed as a known limit |
+| Scanning throughput | **N=200 per direction**, two distances × two lighting conditions, success = decoding within 3 s. **We publish whatever the numbers are** |
+| The 2,500-unit ceiling | **a starting figure this project picked.** Not an economic claim |
+| National statistics | **we claim none** |
+
+**SECURITY is a flag, not a clean bill.** The floor stops takeover; the `bumpSequence` brick and `AUTH_IMMUTABLE` remain, closed by allowlist rather than at consensus level, **and the only configuration that would have closed them at consensus level is the one we cut.** That is stated against our own argument rather than omitted.
+
+---
+
