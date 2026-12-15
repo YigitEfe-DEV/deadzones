@@ -44,3 +44,13 @@ What is missing is a **counterparty model on the phone the customer already owns
 
 ---
 
+## The empty slot
+
+`@creit.tech/stellar-wallets-kit` declares `ModuleType.AIR_GAPED_WALLET`.
+
+**Seventeen published modules. None of them implements it.**
+
+Verified against the published tarball: 14 declare `HOT_WALLET`, ledger and trezor declare `HW_WALLET`, wallet-connect declares `BRIDGE_WALLET`. Not one file under `src/sdk/modules/` contains an air-gap, QR or camera path.
+
+---
+
