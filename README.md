@@ -158,3 +158,12 @@ The customer **pays zero fee**. The merchant submits **inside a window measured 
 
 **Air-gapped Stellar signing by camera is a solved problem and we do not claim otherwise.**
 
+## Status
+
+Testnet only. The A05 handset is bought at the developer's own expense and is not funded by this award. No server, no scanner, no indexer, no API, day 31 leaves a published module, a repository, and testnet entries that decay unaided.
+
+---
+
+## License
+
+[MIT](LICENSE).
