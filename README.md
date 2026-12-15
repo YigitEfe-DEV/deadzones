@@ -123,3 +123,11 @@ The customer **pays zero fee**. The merchant submits **inside a window measured 
 
 ---
 
+## What is documented
+
+| Doc | What's inside |
+| --- | --- |
+| [Architecture](docs/architecture.md) | The standards each hop rides on, the one component written, the exchange, and the five CI job names. |
+
+---
+
