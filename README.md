@@ -83,3 +83,15 @@ That is the residual risk, and it sits in the objective sentence rather than in 
 
 ---
 
+## Five named CI jobs
+
+| Job | What it fails the build on |
+|---|---|
+| `no-blind-signing` | the signer authorising an operation it did not display |
+| `no-network-in-signer` | any network reachability in the offline path |
+| `no-key-egress` | an import rule via `dependency-cruiser` plus single-export (`sign(hash)`) confinement, **because static taint analysis is a research project, not a CI step**, and we say so instead of claiming one |
+| `no-master-key-input` | an `^S[A-Z2-7]{55}$` fixture reaching the software at all |
+| `no-unbounded-window` | a signature authorised outside a rendered validity window |
+
+---
+
