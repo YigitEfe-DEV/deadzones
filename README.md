@@ -54,3 +54,18 @@ Verified against the published tarball: 14 declare `HOT_WALLET`, ledger and trez
 
 ---
 
+## What we don't build
+
+| Concern | What we use | Lines we write |
+|---|---|---|
+| Payment request format | SEP-7 `Operation tx` | none |
+| Return-hop encoding | BC-UR (`@keystonehq/bc-ur-registry-stellar`) | none |
+| Fee sponsorship | CAP-15 fee-bump | none |
+| Authority model | classic per-operation source accounts and multisig thresholds | none |
+| Key derivation, transactions | `@stellar/stellar-sdk`, WebCrypto, `stellar-hd-wallet` | none |
+| Wallet integration seam | the kit's own `ModuleInterface` | the module |
+
+**No new wire encoding. No Soroban contract, in this phase or any later one. No server. Nothing running after day 30.**
+
+---
+
