@@ -146,3 +146,15 @@ The customer **pays zero fee**. The merchant submits **inside a window measured 
 
 ---
 
+## Adjacent work, named including what it costs us
+
+| | What it is | Why it is not this |
+|---|---|---|
+| **Stax** | SDF Matching Fund, **$500,000**. USSD as transport, *"works without mobile data"*, **non-custodial**, USDC on Stellar, 100+ services across 10 African countries | **USSD needs a cellular carrier.** And the signature is not produced on the payer's device |
+| **Kotani Pay** | SCF, USSD short code, stablecoin payments without an internet connection | same carrier requirement; a **gateway** signs |
+| **Payala** | US10885519B1 | patented, different shape |
+| **Kura** | SDF spotlight, Haiti last-mile | *"where Starlink can be, it is a better answer than this one"* |
+| xBull + Keystone 3 Pro | shipped, firmware 1.5.6+ | a dedicated hardware signer, not the phone in the customer's pocket |
+
+**Air-gapped Stellar signing by camera is a solved problem and we do not claim otherwise.**
+
