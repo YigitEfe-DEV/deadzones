@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a0c11" />
+    <title>Deadzone Merchant</title>
+    <link rel="manifest" href="/merchant/manifest.webmanifest" />
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="bar">
+        <div class="brand"><img src="/icons/icon.svg" alt="" /><span>Deadzone</span><small>Merchant</small></div>
+        <span class="chip" id="net" role="status"></span>
+      </header>
+
+      <section class="screen" id="s-setup" hidden>
+        <h1>Open a testnet till.</h1>
+        <p class="lead">The merchant side is online. It gets a testnet account from Friendbot, pays every fee, and submits the payments its customers sign offline.</p>
+        <button class="btn primary" id="create-merchant">Create a testnet merchant account</button>
+        <ol class="log" id="setup-log" hidden></ol>
+        <div class="notice bad" id="setup-error" hidden></div>
+      </section>
+
+      <section class="screen" id="s-sale" hidden>
+        <div class="field">
+          <label class="label" for="amount">Amount</label>
+          <div class="inline">
+            <input class="big" id="amount" inputmode="decimal" value="2" autocomplete="off" />
+            <select id="asset" aria-label="Asset">
+              <option value="XLM">XLM</option>
+              <option value="USDC">USDC</option>
+            </select>
+          </div>
+        </div>
+        <label class="check" for="malicious">
+          <input type="checkbox" id="malicious" />
+          <span><strong>Malicious merchant mode.</strong> Hide a second operation behind the payment that would make this till a weight-255 signer on the customer's account.</span>
+        </label>
+        <div class="actions">
+          <button class="btn primary" id="scan-customer">Scan the customer's code</button>
+        </div>
+        <div class="field">
+          <label class="label" for="customer">Or paste the customer's account</label>
+          <div class="inline">
+            <input id="customer" placeholder="G…" autocomplete="off" spellcheck="false" />
+            <button class="btn secondary" id="use-customer">Use</button>
+          </div>
+        </div>
+        <div class="card">
+          <dl class="rows">
+            <div><dt>Till</dt><dd class="mono" id="till"></dd></div>
+            <div><dt>Balance</dt><dd class="mono" id="till-balance">…</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="screen" id="s-scan" hidden>
+        <h2 id="scan-title">Scan</h2>
+        <div class="video"><video id="video" playsinline muted></video></div>
+        <div class="notice bad" id="scan-error" hidden></div>
+        <button class="btn secondary" id="scan-cancel">Cancel</button>
+      </section>
+
+      <section class="screen" id="s-preflight" hidden>
+        <p class="label">Checks the offline customer cannot run</p>
+        <ul class="checks" id="checks"></ul>
+        <div class="notice bad" id="preflight-refused" hidden></div>
+        <button class="btn secondary" id="preflight-back">New sale</button>
+      </section>
+
+      <section class="screen" id="s-request" hidden>
+        <p class="label">Ask the customer to scan this</p>
+        <div class="amount" id="q-amount"></div>
+        <div class="notice warn" id="q-malicious" hidden></div>
+        <div class="qr"><canvas id="request-qr"></canvas></div>
+        <p class="lead">Valid for <span class="countdown" id="q-left"></span>. Signed by the customer's phone, offline.</p>
+        <div class="actions">
+          <button class="btn primary" id="scan-signature">Scan the signature</button>
+          <button class="btn secondary" id="request-cancel">Cancel</button>
+        </div>
+      </section>
+
+      <section class="screen" id="s-result" hidden>
+        <div id="result-ok" hidden>
+          <p class="label">Settled on testnet</p>
+          <h1 id="ok-title"></h1>
+        </div>
+        <div class="refused" id="result-bad" hidden>
+          <h1>Not settled.</h1>
+          <p class="code" id="bad-code"></p>
+          <p id="bad-message"></p>
+        </div>
+        <div class="card" id="result-card" hidden>
+          <dl class="rows">
+            <div><dt>Transaction</dt><dd class="mono"><a id="tx-link" target="_blank" rel="noopener"></a></dd></div>
+            <div><dt>Customer</dt><dd class="mono" id="r-balance"></dd></div>
+            <div><dt>Fee paid by</dt><dd class="mono" id="r-fee"></dd></div>
+          </dl>
+        </div>
+        <button class="btn primary" id="new-sale">New sale</button>
+      </section>
+    </main>
+    <script type="module" src="/src/merchant/main.ts"></script>
+  </body>
+</html>
