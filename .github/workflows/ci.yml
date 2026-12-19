@@ -1,0 +1,21 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      # Includes no-blind-signing (the takeover fixtures) and no-network-in-signer.
+      # Prints TAKEOVER FIXTURE: REFUSED (expected REFUSED) PASS with no network access needed.
+      - run: npm test
+      - run: npm run build
