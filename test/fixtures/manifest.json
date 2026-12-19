@@ -1,0 +1,78 @@
+{
+  "now": 1766100000,
+  "customer": "GCFIRY65OQE7DFP5KLNS2PF2LVZMUZYJX4OZIEQ36N2IQANUB5XVYOJR",
+  "merchant": "GCATS5YOVB6ROX2WUNKGNQ2MP3GMXDMKSG2O4N5CLX3A6W4PZGZZI55U",
+  "fixtures": [
+    {
+      "name": "payment",
+      "expect": "OK",
+      "about": "One 5 XLM payment, 300 s window."
+    },
+    {
+      "name": "takeover-explicit-source",
+      "row": 7,
+      "expect": "OP_NOT_ALLOWED",
+      "about": "Payment plus a setOptions sourced at the customer that adds the merchant as a weight-255 signer."
+    },
+    {
+      "name": "takeover-omitted-source",
+      "row": 13,
+      "expect": "OP_NOT_ALLOWED",
+      "about": "The same takeover with the setOptions source left out, so it inherits the transaction source."
+    },
+    {
+      "name": "changetrust-behind-payment",
+      "row": 6,
+      "expect": "OP_NOT_ALLOWED",
+      "about": "A changeTrust carried behind the payment. Medium threshold, so only the allowlist refuses it."
+    },
+    {
+      "name": "setflags-auth-immutable",
+      "row": 11,
+      "expect": "OP_NOT_ALLOWED",
+      "about": "setOptions with setFlags = 4 (AUTH_IMMUTABLE), which would block merging the account forever."
+    },
+    {
+      "name": "bump-sequence-max",
+      "row": 12,
+      "expect": "OP_NOT_ALLOWED",
+      "about": "bumpSequence to INT64_MAX, which would leave the account unable to source transactions."
+    },
+    {
+      "name": "account-merge",
+      "expect": "OP_NOT_ALLOWED",
+      "about": "An accountMerge into the merchant."
+    },
+    {
+      "name": "two-payments",
+      "expect": "TOO_MANY_OPERATIONS",
+      "about": "Two payments in one envelope."
+    },
+    {
+      "name": "no-expiry",
+      "expect": "NO_EXPIRY",
+      "about": "A payment with no maxTime."
+    },
+    {
+      "name": "window-too-long",
+      "expect": "WINDOW_TOO_LONG",
+      "about": "A payment valid for an hour."
+    },
+    {
+      "name": "expired",
+      "row": 3,
+      "expect": "EXPIRED",
+      "about": "A payment whose maxTime is in the past."
+    },
+    {
+      "name": "foreign-source",
+      "expect": "TX_SOURCE_MISMATCH",
+      "about": "A payment that spends from the merchant account, not the customer one."
+    },
+    {
+      "name": "fee-too-high",
+      "expect": "FEE_TOO_HIGH",
+      "about": "A payment bidding a 0.01 XLM fee the customer would pay if submitted directly."
+    }
+  ]
+}
