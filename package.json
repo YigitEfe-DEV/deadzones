@@ -1,0 +1,43 @@
+{
+  "name": "deadzone",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Offline-payer settlement kit for Stellar: the customer signs in airplane mode, the merchant settles on testnet.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "setup": "tsx scripts/setup.ts",
+    "prove-takeover": "tsx scripts/prove-takeover.ts",
+    "e2e": "tsx scripts/e2e.ts",
+    "fixtures": "tsx scripts/make-fixtures.ts"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/YigitEfe-DEV/deadzones.git"
+  },
+  "dependencies": {
+    "@ngraveio/bc-ur": "^1.1.13",
+    "@stellar/stellar-sdk": "^17.5.0",
+    "buffer": "^6.0.3",
+    "qr-scanner": "^1.4.2",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "@keystonehq/bc-ur-registry-stellar": "^0.0.4",
+    "@types/node": "^24.19.5",
+    "@types/qrcode": "^1.5.6",
+    "@vitejs/plugin-basic-ssl": "^2.3.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}
