@@ -9,160 +9,150 @@
 
 ### The shop's phone and the customer's phone never talk over the air. They talk by pointing a camera at a screen.
 
-An **offline-payer settlement kit for Stellar**: the customer's device never touches the network at the counter, signs once in person, and pays zero fee.
+An **offline-payer settlement kit for Stellar**. The customer's phone stays in airplane mode at the counter, signs one payment it has checked itself, and pays no fee. The merchant's phone is online and settles on Stellar testnet.
 
-[![Airplane mode](https://img.shields.io/badge/customer%20device-airplane%20mode-0B1437)](#the-completion-condition-we-nominate)
+[![ci](https://github.com/YigitEfe-DEV/deadzones/actions/workflows/ci.yml/badge.svg)](https://github.com/YigitEfe-DEV/deadzones/actions/workflows/ci.yml)
 [![Stellar](https://img.shields.io/badge/Stellar-testnet-7B3FE4)](https://stellar.org)
-[![Custody](https://img.shields.io/badge/master%20key-never%20enters%20our%20software-3FB950)](#non-custodial-and-what-that-does-not-cover)
-[![Guards](https://img.shields.io/badge/CI-5%20named%20jobs-3FB950)](#five-named-ci-jobs)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
+**[Live demo](https://yigitefe-dev.github.io/deadzones/)** · **[Testnet evidence](#evidence-on-testnet)**
 
 </div>
 
 ---
 
-## The completion condition we nominate
+## The problem
 
-Rather than leave an assessor to pick one out of a long document:
+A shop outside the city has a data connection. The customer in front of it does not: no signal, no SIM, or a battery too low to run the radio. USSD products already serve a phone that has a carrier but no data plan. Deadzone is for the phone with no carrier at all.
 
-> *Hold us to this: an unedited single take in which a handset with **airplane mode visible in the status bar for the entire signing sequence** completes a payment on testnet, plus `npm ci && npm test` printing `TAKEOVER FIXTURE: REFUSED (expected REFUSED) PASS` with no network.*
+Air-gapped QR signing on Stellar already exists (xBull with a Keystone 3 Pro, AirGap). What is missing is a safe counterparty model on the phone the customer already owns, when the one asking for a signature is a shop the customer does not have to trust. The obvious version is an account takeover:
 
----
+> A signature covers the whole transaction. A merchant can staple a `setOptions` behind the payment that adds the merchant as a signer. We ran it on testnet against an ordinary single-key account and it worked: the merchant became a weight-255 signer ([`109bb7fd…`](https://stellar.expert/explorer/testnet/tx/109bb7fd51b2dd7049172a53bacfc737b00e9c9ad750beee37561d095ec3c1d4)).
 
-## The concession first
+## How Deadzone stops it, twice
 
-**Air-gapped Stellar QR signing ships today**, xBull with a Keystone 3 Pro, end to end. **We do not claim the transport is missing.**
+1. **On the phone, before signing.** A strict validator decodes the request and refuses anything but a single `payment` from the customer's own account, inside a validity window of at most ten minutes, on the network stored at setup. An operation whose source was left out is resolved to the transaction source before it is classified, so a hidden `setOptions` cannot slip through that way. Every refusal has a name (`OP_NOT_ALLOWED`, `WINDOW_TOO_LONG`, `NETWORK_MISMATCH`, …) and the screen shows which operation broke the rule. Nothing is signed.
+2. **On the ledger, even if the app is bypassed.** The key on the phone is not the account's master key. It is a second signer of weight 1, generated on the phone, on a small spending account whose thresholds are low 1, medium 1, high 2 and whose master key has weight 2. A weight-1 key can pay. It cannot add a signer, change a weight or merge the account; the network refuses with `op_bad_auth`. That is a consensus rule, so it holds even if this app is buggy or replaced.
 
-The claim is narrowed to the case that is actually ours: **a dead zone with no cellular carrier.** A handset with a bearer but no data plan is already served by Stax, because **USSD needs a carrier and a camera needs nothing.**
-
-What is missing is a **counterparty model on the phone the customer already owns**, and it is four things:
-
-1. **SEP-7 standardises only the forward hop.** Its one return channel is an HTTP callback, which needs the signer online, so the return hop has to come from outside Stellar (BC-UR).
-2. **The obvious implementation is an account-takeover vector.** A signature covers the whole transaction, so an operation stapled behind the payment hands the merchant the account. **We ran it on testnet and it succeeded.**
-3. **The kit's air-gap seam is occupied by a hot wallet**, not a camera path.
-4. **The signing surface is incomplete in two measured ways:** *what* a signature authorises, and *when* it stops being valid: a window **none of the five software signing surfaces whose source we read renders.**
-
----
-
-## The empty slot
-
-`@creit.tech/stellar-wallets-kit` declares `ModuleType.AIR_GAPED_WALLET`.
-
-**Seventeen published modules. None of them implements it.**
-
-Verified against the published tarball: 14 declare `HOT_WALLET`, ledger and trezor declare `HW_WALLET`, wallet-connect declares `BRIDGE_WALLET`. Not one file under `src/sdk/modules/` contains an air-gap, QR or camera path.
-
----
-
-## What we don't build
-
-| Concern | What we use | Lines we write |
-|---|---|---|
-| Payment request format | SEP-7 `Operation tx` | none |
-| Return-hop encoding | BC-UR (`@keystonehq/bc-ur-registry-stellar`) | none |
-| Fee sponsorship | CAP-15 fee-bump | none |
-| Authority model | classic per-operation source accounts and multisig thresholds | none |
-| Key derivation, transactions | `@stellar/stellar-sdk`, WebCrypto, `stellar-hd-wallet` | none |
-| Wallet integration seam | the kit's own `ModuleInterface` | the module |
-
-**No new wire encoding. No Soroban contract, in this phase or any later one. No server. Nothing running after day 30.**
-
----
-
-## Non-custodial, and what that does not cover
-
-The key carried to the counter is a **weight-1 second signer generated on the device and never leaving it.** The account's **master key never enters our software at any point.**
-
-Generation is `crypto.getRandomValues()` → BIP-39/SEP-5 → AES-GCM with PBKDF2 at 600k iterations → IndexedDB. On the device. Always.
-
-That signer **can spend the balance**, **cannot change who controls the account**, and **is deleted by the master key in one operation**,
-
-> **unless that signer has first bricked the account's sequence number.**
-
-That is the residual risk, and it sits in the objective sentence rather than in an appendix. The floor stops *takeover*; it does not stop *every permanent effect*. The two the consensus threshold model cannot close are named in full, closed by an operation allowlist with a committed fixture and a build-breaking CI job, and the remaining adversary is one who has **stolen the device and broken the PIN**, which is not in the threat model of any Stellar wallet.
-
----
-
-## Five named CI jobs
-
-| Job | What it fails the build on |
-|---|---|
-| `no-blind-signing` | the signer authorising an operation it did not display |
-| `no-network-in-signer` | any network reachability in the offline path |
-| `no-key-egress` | an import rule via `dependency-cruiser` plus single-export (`sign(hash)`) confinement, **because static taint analysis is a research project, not a CI step**, and we say so instead of claiming one |
-| `no-master-key-input` | an `^S[A-Z2-7]{55}$` fixture reaching the software at all |
-| `no-unbounded-window` | a signature authorised outside a rendered validity window |
-
----
-
-## The exchange
+## How a payment goes
 
 ```mermaid
 sequenceDiagram
-    participant M as Merchant app
-    participant Q as Screen and camera
-    participant C as Customer handset
-    participant A as Air-gap module
-    participant N as Stellar
+    participant C as Customer phone (airplane mode)
+    participant M as Merchant phone (online)
+    participant N as Stellar testnet
 
-    M->>Q: SEP-7 payment request as a QR
-    Q->>C: the camera reads it, no radio
-    Note over C: airplane mode stays on the whole time
-    C->>A: render what it authorises and when it expires
-    A-->>C: operation allowlist, or refuse
-    A-->>C: weight-1 second signer, generated on the device
-    Note over A,C: the master key never enters our software
-    C->>Q: signature as an animated BC-UR QR
-    Q->>M: the merchant camera reads it back
-    M->>N: submit and pay the fee (CAP-15)
-    Note over M,N: the customer pays zero fee
-    N--xM: amount edited after signing returns tx_bad_auth
+    C->>M: account address as a QR code
+    M->>N: pre-flight: account exists, limited signer installed, balance covers it
+    M->>C: SEP-7 tx request as a QR code, maxTime = now + 300 s
+    Note over C: validator: one payment, from this account,<br/>window at most 600 s, testnet
+    C->>C: screen shows amount, payee, countdown; customer approves
+    C->>M: BC-UR stellar-signature QR, requestId = first 16 bytes of the tx hash
+    M->>M: match the requestId, verify the signature against the open envelope
+    M->>N: fee-bump (merchant pays the fee) and submit
 ```
 
-The customer **pays zero fee**. The merchant submits **inside a window measured in minutes**, 300 s default, 600 s ceiling, bound to a CI job rather than to an adjective.
+The customer's phone makes no network call between the camera and the signature. A test scans that code path and fails the build if `fetch`, `XMLHttpRequest`, `WebSocket` or Horizon ever appears in it.
 
----
+## Try it
 
-## What is documented
+**On two phones.** Open the [live demo](https://yigitefe-dev.github.io/deadzones/) on both.
 
-| Doc | What's inside |
-| --- | --- |
-| [Architecture](docs/architecture.md) | The standards each hop rides on, the one component written, the exchange, and the five CI job names. |
+1. Customer phone, online: *I'm the customer* → *Create a testnet spending account*. This creates a 20 XLM testnet account and installs the phone's own key on it as the weight-1 signer. Add the page to the home screen.
+2. Switch the customer phone to airplane mode and reopen the app from its icon. It starts from its offline cache.
+3. Merchant phone: *I'm the merchant* → *Create a testnet merchant account*, enter an amount, *Scan the customer's code*.
+4. Customer phone: *Scan payment request*, check the screen, *Approve and sign*.
+5. Merchant phone: *Scan the signature*. The payment settles and links to the explorer.
+6. Tick *Malicious merchant mode* on the merchant phone and repeat. The customer phone refuses before signing and names the hidden operation.
 
----
+**Locally.** Node 22.12 or newer (`.nvmrc` pins 24).
 
-## What this proves, and what it doesn't
+```bash
+npm ci
+npm test                 # 46 tests, no network; prints TAKEOVER FIXTURE: REFUSED (expected REFUSED) PASS
+npm run dev              # HTTPS dev server on the LAN, so a phone's camera works
+npm run e2e              # the whole exchange on testnet through the same modules, plus failure paths
+npm run prove-takeover   # the three-beat takeover proof on testnet
+npm run setup -- --signer G...   # set up a spending account from a terminal instead of the in-app quick start
+```
 
-| | Status |
-|---|---|
-| Offline signing, air-gap maintained end to end | **the deliverable**, one unedited take |
-| Amount edited after signing | **returns `tx_bad_auth`**, failure path 1, proven |
-| The setup flow | **online, once.** Not offline, and listed as a known limit |
-| Scanning throughput | **N=200 per direction**, two distances × two lighting conditions, success = decoding within 3 s. **We publish whatever the numbers are** |
-| The 2,500-unit ceiling | **a starting figure this project picked.** Not an economic claim |
-| National statistics | **we claim none** |
+## Evidence on testnet
 
-**SECURITY is a flag, not a clean bill.** The floor stops takeover; the `bumpSequence` brick and `AUTH_IMMUTABLE` remain, closed by allowlist rather than at consensus level, **and the only configuration that would have closed them at consensus level is the one we cut.** That is stated against our own argument rather than omitted.
+From `npm run prove-takeover` ([evidence/takeover-proof.json](evidence/takeover-proof.json)):
 
----
-
-## Adjacent work, named including what it costs us
-
-| | What it is | Why it is not this |
+| | What happened | Result |
 |---|---|---|
-| **Stax** | SDF Matching Fund, **$500,000**. USSD as transport, *"works without mobile data"*, **non-custodial**, USDC on Stellar, 100+ services across 10 African countries | **USSD needs a cellular carrier.** And the signature is not produced on the payer's device |
-| **Kotani Pay** | SCF, USSD short code, stablecoin payments without an internet connection | same carrier requirement; a **gateway** signs |
-| **Payala** | US10885519B1 | patented, different shape |
-| **Kura** | SDF spotlight, Haiti last-mile | *"where Starlink can be, it is a better answer than this one"* |
-| xBull + Keystone 3 Pro | shipped, firmware 1.5.6+ | a dedicated hardware signer, not the phone in the customer's pocket |
+| A | Takeover envelope signed by an ordinary single-key account | Settled; the merchant became a weight-255 signer · [`109bb7fd…`](https://stellar.expert/explorer/testnet/tx/109bb7fd51b2dd7049172a53bacfc737b00e9c9ad750beee37561d095ec3c1d4) |
+| B | Deadzone's validator on the same envelope | `OP_NOT_ALLOWED`, nothing signed |
+| C | Validator bypassed: the weight-1 device key signs the takeover anyway | `tx_fee_bump_inner_failed / tx_failed / op_success / op_bad_auth`; the merchant is not a signer |
+| C | The same device key tries an `accountMerge` | `tx_failed / op_bad_auth` |
+| | A plain 2 XLM payment from the same device key | Settled · [`eca04dd2…`](https://stellar.expert/explorer/testnet/tx/eca04dd25f1e2dbc0ca6f113ba45544a0301e5690b626265e9d7d514038fa416) |
 
-**Air-gapped Stellar signing by camera is a solved problem and we do not claim otherwise.**
+From `npm run e2e` ([evidence/e2e.json](evidence/e2e.json)), expected result fixed before the run:
 
-## Status
+| Path | Expected | Actual |
+|---|---|---|
+| Payment settles | customer down exactly 2 XLM, fee paid by the merchant | as expected · [`9c009e7b…`](https://stellar.expert/explorer/testnet/tx/9c009e7b0c0dbb16cf32ad4dfc1be093c7c3d6f4fde8e3f2833836d5264238cf) |
+| Tamper: amount edited after signing | `tx_bad_auth` | `tx_fee_bump_inner_failed / tx_bad_auth` |
+| Replay: same envelope submitted twice | no double spend | balance unchanged |
+| Expiry: submitted after `maxTime` | `tx_too_late` | `tx_fee_bump_inner_failed / tx_too_late` |
+| Collision: two merchants, one sequence number | second gets `tx_bad_seq` | `tx_fee_bump_inner_failed / tx_bad_seq` |
+| Takeover behind a payment, on the phone | `OP_NOT_ALLOWED` | `OP_NOT_ALLOWED` |
+| Pre-flight, unfunded account | `UNFUNDED`, no QR drawn | `UNFUNDED` |
+| Pre-flight, no USDC trustline | `NO_TRUSTLINE`, no QR drawn | `NO_DEVICE_SIGNER, NO_TRUSTLINE` |
 
-Testnet only. The A05 handset is bought at the developer's own expense and is not funded by this award. No server, no scanner, no indexer, no API, day 31 leaves a published module, a repository, and testnet entries that decay unaided.
+Offline, from the committed XDR fixtures in [test/fixtures](test/fixtures) (`npm test`): the takeover with its source written out and with it left out, a `changeTrust` behind a payment, `setOptions` with `AUTH_IMMUTABLE`, `bumpSequence` to `INT64_MAX`, `accountMerge`, two payments, no expiry, a one-hour window, an expired request, a request spending from another account, a fee bid above 1,000 stroops, a request for the public network, and one that names no network. Each is refused with its named code. The session tests also refuse a signature from one request offered against another (`SESSION_MISMATCH`) and a signature from a key that is not a signer (`BAD_SIGNATURE`).
 
----
+## Stellar building blocks
+
+Nothing here invents a wire format or deploys a contract. Deadzone is a session layer and a validator over parts Stellar already has:
+
+| Part | Used for |
+|---|---|
+| [SEP-7](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0007.md) `tx` URI | the payment request, merchant to customer |
+| BC-UR `stellar-signature` (registry type 8202) | the signature, customer to merchant. Encoded in [`src/core/stellar-signature.ts`](src/core/stellar-signature.ts); a test checks it is byte-identical to `@keystonehq/bc-ur-registry-stellar` |
+| Signer weights and thresholds | the weight-1 device key that can pay and cannot take over |
+| Time bounds (`maxTime`) | a signature that stops being valid within minutes |
+| CAP-15 fee-bump | the merchant pays the fee; the customer pays nothing |
+| Trustline limit | caps the USDC the spending account can ever hold at 2,500 (Circle's testnet USDC) |
+| Horizon, Friendbot | merchant pre-flight and submission; testnet funding |
+| `@stellar/stellar-sdk` 17 | building, hashing and signing transactions |
+
+No Soroban contract, no server, no relayer, no indexer. Both apps are static files.
+
+## Layout
+
+```
+src/core/validator.ts          inspect() and assertSafe(): the payer's strict validator, zero I/O
+src/core/transport.ts          SEP-7 forward hop, BC-UR return hop, requestId
+src/core/stellar-signature.ts  the BC-UR stellar-signature CBOR
+src/core/payer.ts              scanned QR in, refusal or confirmation out; signature QR
+src/core/merchant.ts           pre-flight, request building, signature matching, fee-bump settlement
+src/core/setup.ts              the setup transaction and the checks on an account's signers and balances
+src/payer/counter/             the customer's counter screens and device key (no network, checked by a test)
+src/payer/setup.ts             the one online step on the customer side
+src/merchant/main.ts           the merchant app
+scripts/                       testnet setup, takeover proof, end-to-end run, fixture generator
+test/                          validator, transport, session, setup and no-network tests
+```
+
+## Known limits
+
+- **Testnet only.** No mainnet deployment and no security audit.
+- **The device key is stored unwrapped** in the browser's local storage. Wrapping it under a PIN (PBKDF2 + AES-GCM) is the next step. The consensus rule above still stops a takeover if the phone is stolen, but a thief could spend the spending account's balance. That is why the account is small: the app will not use an account with more than 25 XLM above its reserves, any trustline other than USDC, or more than 2,500 USDC.
+- **The in-app quick start generates the spending account's master key in the browser** for one setup transaction and then drops it. That is a testnet convenience. In real use the master key stays in the customer's own wallet, which signs the same setup transaction (`npm run setup` shows that path).
+- **One merchant at a time.** Two outstanding envelopes share one sequence number, so only the first settles (path 4 above). Revoking an envelope early needs the customer back online; otherwise it expires on its own within five minutes.
+- **The customer cannot see the balance offline.** The merchant's pre-flight checks it before any QR is drawn.
+- **Tested** in Chromium with a virtual camera, with the customer window's network switched off. A two-phone test on physical handsets is still to be recorded.
+
+## Related work
+
+| | What it is | How Deadzone differs |
+|---|---|---|
+| xBull + Keystone 3 Pro, AirGap | air-gapped QR signing | dedicated hardware or the owner's second device, with no untrusted counterparty |
+| Stax, Kotani Pay | payments over USSD | USSD needs a cellular carrier; Deadzone needs none |
+| Payala | offline card-to-card payments over NFC, value stored on the card | nothing is stored on the payer's device; the sequence number stops a double spend |
+| BravePay, Wirecash | QR payments for shops without a card terminal | the payer is online there |
 
 ## License
 
