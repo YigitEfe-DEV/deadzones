@@ -1,0 +1,38 @@
+{
+  "network": "testnet",
+  "ran_at": "2026-12-19T13:53:33.068Z",
+  "merchant": "GCCWZ2CIOIU7EIRVK3KIXDXP4O4BERWZIRSBS3F32DLOZII4A3FZ574C",
+  "A_unprotected_account": {
+    "account": "GAUTZG67Z5ST56KYLDGM3GTZZNITTWAG4NLIO4AOQQFWLP3FWAOSIQJC",
+    "hash": "109bb7fd51b2dd7049172a53bacfc737b00e9c9ad750beee37561d095ec3c1d4",
+    "explorer": "https://stellar.expert/explorer/testnet/tx/109bb7fd51b2dd7049172a53bacfc737b00e9c9ad750beee37561d095ec3c1d4",
+    "merchant_is_now_signer_with_weight": 255,
+    "signed_envelope_xdr": "AAAAAgAAAAApPJvfz2U++VhYzM2aectROdgG41aHcA6EC2W/ZbAdJAAAAMgAYKIZAAAAAQAAAAEAAAAAAAAAAAAAAABrJo2TAAAAAAAAAAIAAAAAAAAAAQAAAACFbOhIcinyIjVW1IuO7+O4EkbZRGQZbLvQ1uyhHAbLngAAAAAAAAAADuaygAAAAAAAAAAFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAIVs6EhyKfIiNVbUi47v47gSRtlEZBlsu9DW7KEcBsueAAAA/wAAAAAAAAABZbAdJAAAAEB/245/fyf4Z38XZvJgtrFfaq24jSLOR/kQ9PqgWGu7sy8OZZURtRgqx71W6BR8WWqRC8EijJKLuVYN9z8c7MQK"
+  },
+  "B_validator": {
+    "verdict": "REFUSED",
+    "code": "OP_NOT_ALLOWED",
+    "message": "Operation 2 of 2 is setOptions (its source was left out, so it acts on this account): Change account settings: add signer GCCWZ…Z574C at weight 255. Only a payment can be signed here."
+  },
+  "C_validator_bypassed": {
+    "account": "GDSTPYKPBMM6GV5FSBQHQD3MDP5UYENIZDO647PBJNDR7HNPHPUZ3XO6",
+    "device_signer": "GCRIHCNTI6BV4P75X6URLYTLTV5VC7YWBCJFQFJFTQULJKXDVC44STEX",
+    "takeover_result": "tx_fee_bump_inner_failed / tx_failed / op_success / op_bad_auth",
+    "merge_result": "tx_failed / op_bad_auth",
+    "signers_after": [
+      {
+        "key": "GCRIHCNTI6BV4P75X6URLYTLTV5VC7YWBCJFQFJFTQULJKXDVC44STEX",
+        "weight": 1
+      },
+      {
+        "key": "GDSTPYKPBMM6GV5FSBQHQD3MDP5UYENIZDO647PBJNDR7HNPHPUZ3XO6",
+        "weight": 2
+      }
+    ],
+    "merchant_is_signer": false
+  },
+  "payment_from_device_key": {
+    "hash": "eca04dd25f1e2dbc0ca6f113ba45544a0301e5690b626265e9d7d514038fa416",
+    "explorer": "https://stellar.expert/explorer/testnet/tx/eca04dd25f1e2dbc0ca6f113ba45544a0301e5690b626265e9d7d514038fa416"
+  }
+}

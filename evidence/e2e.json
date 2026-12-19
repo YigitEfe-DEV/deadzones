@@ -1,0 +1,81 @@
+{
+  "network": "testnet",
+  "ran_at": "2026-12-19T13:43:32.622Z",
+  "customer": "GDSZMLWVKYXWLGWTLNIAMXCBU77NTI5VCCTPZSB2KPYONBBFLETNCCHA",
+  "device_signer": "GBLQLIQ5WFGP7LT4JBCVNH6F5DQ2WK2G2BMF4FGD7Y63OHHELLENUOIX",
+  "merchant": "GCQK353MXNDCKW62XVDFS4UZZFFNX5XPA32ODEWZ7SLQ4JDTJSZ5RZOY",
+  "rows": [
+    {
+      "row": "",
+      "path": "merchant pre-flight on a set-up customer",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "row": "",
+      "path": "payment settles, customer down exactly 2 XLM",
+      "expected": "down 2",
+      "actual": "down 2",
+      "pass": true,
+      "hash": "9c009e7b0c0dbb16cf32ad4dfc1be093c7c3d6f4fde8e3f2833836d5264238cf",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/9c009e7b0c0dbb16cf32ad4dfc1be093c7c3d6f4fde8e3f2833836d5264238cf"
+    },
+    {
+      "row": "",
+      "path": "fee paid by the merchant (fee-bump)",
+      "expected": "merchant",
+      "actual": "merchant",
+      "pass": true
+    },
+    {
+      "row": "2",
+      "path": "replay, same envelope submitted twice",
+      "expected": "no double spend",
+      "actual": "no double spend (balance unchanged)",
+      "pass": true
+    },
+    {
+      "row": "1",
+      "path": "tamper, amount edited after signing",
+      "expected": "tx_bad_auth",
+      "actual": "tx_fee_bump_inner_failed / tx_bad_auth",
+      "pass": true
+    },
+    {
+      "row": "3",
+      "path": "expiry, submitted after maxTime",
+      "expected": "tx_too_late",
+      "actual": "tx_fee_bump_inner_failed / tx_too_late",
+      "pass": true
+    },
+    {
+      "row": "4",
+      "path": "collision, one customer, two merchants, one window",
+      "expected": "tx_bad_seq",
+      "actual": "tx_fee_bump_inner_failed / tx_bad_seq",
+      "pass": true
+    },
+    {
+      "row": "13",
+      "path": "takeover behind a payment, on the phone",
+      "expected": "OP_NOT_ALLOWED",
+      "actual": "OP_NOT_ALLOWED",
+      "pass": true
+    },
+    {
+      "row": "8",
+      "path": "unfunded-account pre-flight",
+      "expected": "UNFUNDED",
+      "actual": "UNFUNDED",
+      "pass": true
+    },
+    {
+      "row": "9",
+      "path": "missing-trustline pre-flight",
+      "expected": "NO_TRUSTLINE",
+      "actual": "NO_DEVICE_SIGNER, NO_TRUSTLINE",
+      "pass": true
+    }
+  ]
+}
