@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a0c11" />
+    <title>Deadzone Customer</title>
+    <link rel="manifest" href="/payer/manifest.webmanifest" />
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="bar">
+        <div class="brand"><img src="/icons/icon.svg" alt="" /><span>Deadzone</span><small>Customer</small></div>
+        <span class="chip" id="net" role="status"></span>
+      </header>
+
+      <section class="screen" id="s-setup" hidden>
+        <h1>Set up this phone once, while it is online.</h1>
+        <p class="lead">This phone gets its own key. It is added to a small testnet spending account as a weight-1 signer: it can pay, and it cannot add signers, change weights or close the account. After this you can switch on airplane mode.</p>
+        <div class="actions">
+          <button class="btn primary" id="quick-setup">Create a testnet spending account</button>
+        </div>
+        <ol class="log" id="setup-log" hidden></ol>
+        <div class="notice bad" id="setup-error" hidden></div>
+        <details id="own-account">
+          <summary>Use an account from my own wallet instead</summary>
+          <div class="card">
+            <p>This phone's key. Your wallet adds it as a signer with <span class="mono">npm run setup -- --signer &lt;key&gt;</span>, or by signing the same setup transaction.</p>
+            <div class="qr"><canvas id="device-qr"></canvas></div>
+            <p class="mono" id="device-key"></p>
+            <div class="field">
+              <label class="label" for="own-address">Your spending account</label>
+              <div class="inline">
+                <input id="own-address" placeholder="G…" autocomplete="off" spellcheck="false" />
+                <button class="btn secondary" id="own-check">Check</button>
+              </div>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <section class="screen" id="s-home" hidden>
+        <p class="label">Show this to the merchant</p>
+        <div class="qr"><canvas id="address-qr"></canvas></div>
+        <p class="mono" id="address"></p>
+        <div class="actions">
+          <button class="btn primary" id="scan">Scan payment request</button>
+        </div>
+        <div class="card">
+          <dl class="rows">
+            <div><dt>Network</dt><dd>Stellar testnet</dd></div>
+            <div><dt>This key</dt><dd>Weight 1. Can pay. Cannot add signers, change weights or merge the account.</dd></div>
+            <div><dt>Fees</dt><dd>The merchant pays them.</dd></div>
+          </dl>
+        </div>
+        <button class="btn link" id="reset">Reset this phone</button>
+        <div class="notice bad" id="reset-confirm" hidden>
+          <p>This deletes the key on this phone. The spending account keeps its balance, but this phone can no longer pay from it.</p>
+          <div class="actions" style="margin-top: 10px">
+            <button class="btn danger" id="reset-yes">Delete the key</button>
+            <button class="btn secondary" id="reset-no">Keep it</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="s-scan" hidden>
+        <h2>Point the camera at the merchant's screen</h2>
+        <div class="video"><video id="video" playsinline muted></video></div>
+        <div class="notice bad" id="scan-error" hidden></div>
+        <button class="btn secondary" id="scan-cancel">Cancel</button>
+      </section>
+
+      <section class="screen" id="s-confirm" hidden>
+        <p class="label">Payment request</p>
+        <div class="amount" id="c-amount"></div>
+        <div class="card">
+          <dl class="rows">
+            <div><dt>To</dt><dd class="mono" id="c-to"></dd></div>
+            <div><dt>From</dt><dd class="mono" id="c-from"></dd></div>
+            <div><dt>Network</dt><dd>Stellar testnet</dd></div>
+            <div><dt>Valid for</dt><dd><span class="countdown" id="c-left"></span></dd></div>
+            <div><dt>You sign</dt><dd id="c-ops"></dd></div>
+            <div><dt>Fee</dt><dd>Paid by the merchant</dd></div>
+          </dl>
+        </div>
+        <p class="lead">Checked on this phone with no network: one payment from your account, nothing else, and it expires within ten minutes.</p>
+        <div class="actions">
+          <button class="btn primary" id="approve">Approve and sign</button>
+          <button class="btn secondary" id="decline">Decline</button>
+        </div>
+      </section>
+
+      <section class="screen" id="s-refused" hidden>
+        <div class="refused">
+          <h1>Refused. Nothing was signed.</h1>
+          <p class="code" id="r-code"></p>
+          <p id="r-message"></p>
+        </div>
+        <div id="r-ops-wrap" hidden>
+          <p class="label">What the request asked this phone to sign</p>
+          <ul class="ops" id="r-ops"></ul>
+        </div>
+        <button class="btn secondary" id="refused-back">Back</button>
+      </section>
+
+      <section class="screen" id="s-signed" hidden>
+        <p class="label">Signed once, for this exact payment</p>
+        <h2>Show this to the merchant</h2>
+        <div class="qr"><canvas id="sig-qr"></canvas></div>
+        <p class="lead">The signature only fits the request you approved, and it stops working at <span class="mono" id="s-until"></span>.</p>
+        <button class="btn secondary" id="done">Done</button>
+      </section>
+    </main>
+    <script type="module" src="/src/payer/main.ts"></script>
+  </body>
+</html>
