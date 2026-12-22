@@ -21,9 +21,9 @@ export function signalField(host: HTMLElement, renderer: THREE.WebGLRenderer): V
   const GX = 1.7;
   const GZ = 1.85;
   const count = COLS * ROWS * 4;
-  const geo = slab(0.2, 1, 0.2, 0.03, 0.02, 2);
+  const geo = slab(0.2, 1, 0.2, 0.03, 0.02, 1, 1);
   geo.translate(0, 0.5, 0);
-  const bars = new THREE.InstancedMesh(geo, new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.35, clearcoat: 0.4 }), count);
+  const bars = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35 }), count);
   bars.castShadow = bars.receiveShadow = true;
   bars.frustumCulled = false;
   scene.add(bars);

@@ -39,6 +39,10 @@ export function createStage() {
   let last = 0;
   let w = 0;
   let h = 0;
+  // Slow graphics chips get fewer pixels, not fewer frames.
+  let quality = 1;
+  let pace = 1 / 60;
+  let settled = 0;
 
   const visible = (el: HTMLElement) => {
     const r = el.getBoundingClientRect();
@@ -58,16 +62,23 @@ export function createStage() {
       current = best;
       best.host.prepend(canvas);
       w = 0;
+      settled = 0;
     }
     const cw = best.host.clientWidth;
     const ch = best.host.clientHeight;
     if (cw !== w || ch !== h) {
       w = cw; h = ch;
-      renderer.setPixelRatio(Math.min(devicePixelRatio, coarse ? 1.6 : 1.8));
+      renderer.setPixelRatio(Math.min(devicePixelRatio, coarse ? 1.6 : 1.8) * quality);
       renderer.setSize(w, h, false);
     }
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
+    pace += (dt - pace) * 0.05;
+    if (++settled > 90 && pace > 1 / 36 && quality > 0.6) {
+      quality = Math.max(0.6, quality * 0.8);
+      w = 0;
+      settled = 0;
+    }
     best.camera.aspect = w / h;
     best.update({ t: now / 1000, dt, aspect: w / h, narrow: w / h < 0.95 });
     best.camera.updateProjectionMatrix();
@@ -145,8 +156,8 @@ export function roundRect(w: number, h: number, r: number) {
   return s;
 }
 
-export function slab(w: number, h: number, d: number, r: number, bevel = 0.03, segments = 4) {
-  const g = new THREE.ExtrudeGeometry(roundRect(w - 2 * bevel, h - 2 * bevel, r), { depth: d - 2 * bevel, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: segments, curveSegments: segments * 3 });
+export function slab(w: number, h: number, d: number, r: number, bevel = 0.03, segments = 4, curve = segments * 3) {
+  const g = new THREE.ExtrudeGeometry(roundRect(w - 2 * bevel, h - 2 * bevel, r), { depth: d - 2 * bevel, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: segments, curveSegments: curve });
   g.translate(0, 0, -(d - 2 * bevel) / 2);
   return g;
 }
