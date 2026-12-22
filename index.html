@@ -3,37 +3,174 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#0a0c11" />
-    <title>Deadzone</title>
-    <meta name="description" content="Offline-payer settlement kit for Stellar. The customer's phone signs in airplane mode; the merchant settles on testnet." />
+    <meta name="theme-color" content="#f07a1e" />
+    <title>Deadzone: pay with no signal</title>
+    <meta name="description" content="Deadzone lets a phone with no network pay an online shop on Stellar, using only QR codes. Open source, running on testnet." />
+    <link rel="canonical" href="https://efeyigit.me/deadzones/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://efeyigit.me/deadzones/" />
+    <meta property="og:title" content="Deadzone: no carrier, paid anyway" />
+    <meta property="og:description" content="A phone with no network pays an online shop on Stellar, using only QR codes." />
+    <meta property="og:image" content="https://efeyigit.me/deadzones/site/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="/src/shared/app.css" />
+    <script type="module" src="/src/site/main.ts"></script>
   </head>
   <body>
-    <main class="app">
-      <header class="bar">
-        <div class="brand"><img src="/icons/icon.svg" alt="" /><span>Deadzone</span></div>
-        <span class="chip">Stellar testnet</span>
-      </header>
-      <section class="screen">
-        <h1>No carrier. Paid anyway.</h1>
-        <p class="lead">The customer's phone is in airplane mode. The merchant's phone is online. They talk only by pointing a camera at a screen, and the customer's phone refuses to sign anything but the one payment on its screen.</p>
-        <div class="actions">
-          <a class="btn primary" href="./payer/" style="text-decoration: none">I'm the customer</a>
-          <a class="btn secondary" href="./merchant/" style="text-decoration: none">I'm the merchant</a>
+    <a class="skip" href="#main">Skip to the content</a>
+
+    <header id="hero">
+      <div id="hero-view" class="view"></div>
+      <nav aria-label="Main">
+        <a class="brand" href="./"><img src="/site/mark.svg" alt="" width="34" height="34" /><span>Deadzone</span></a>
+        <ul>
+          <li><a href="#how">How it works</a></li>
+          <li><a href="#lab">Try to cheat it</a></li>
+          <li><a href="https://github.com/YigitEfe-DEV/deadzones">Source code</a></li>
+        </ul>
+      </nav>
+      <div class="pitch">
+        <h1>No carrier.<br />Paid anyway.</h1>
+        <p>Deadzone lets a phone with no network pay an online shop on Stellar, using only QR codes.</p>
+        <div class="row">
+          <a class="btn ink" href="#try">Pay with two phones</a>
+          <a class="btn line" href="#film" data-film>Watch the film</a>
+        </div>
+      </div>
+      <p class="hint"><span class="fine">Your cursor is the dead zone.</span><span class="touch">Touch the field to move the dead zone.</span></p>
+    </header>
+
+    <main id="main">
+      <section id="film" aria-labelledby="film-h">
+        <div class="wrap">
+          <h2 id="film-h">You're at the counter. The shop is online. You are not.</h2>
+          <div class="screen">
+            <video poster="/site/film.webp" preload="none" playsinline aria-label="Deadzone film, one minute and 36 seconds, in English with captions"><source src="/site/film.mp4" type="video/mp4" /></video>
+            <button id="play" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17l14-8.5z" /></svg><span>Play the film<small>1 minute 36, with sound</small></span></button>
+          </div>
         </div>
       </section>
-      <section class="card">
-        <p class="label">How a payment goes</p>
-        <ol class="log" style="color: var(--ink)">
-          <li>The merchant scans the customer's account code and checks the balance on testnet.</li>
-          <li>The merchant shows the payment as a SEP-7 QR code, valid for five minutes.</li>
-          <li>The customer's phone, offline, reads it, refuses anything but a single payment, and shows the amount, the account and a countdown.</li>
-          <li>The customer approves. The signature comes back as a BC-UR QR code.</li>
-          <li>The merchant checks it against the request, pays the fee with a fee-bump and submits.</li>
-        </ol>
+
+      <section id="how" aria-labelledby="how-h">
+        <div id="how-view" class="view pin">
+          <div class="wrap">
+            <h2 id="how-h">Two phones, two screens, two cameras</h2>
+            <ol>
+              <li><button type="button">The shop reads your code</button><p>It looks up your account and checks the balance. You can't check anything yourself: your phone is in airplane mode.</p></li>
+              <li><button type="button">It asks for one payment</button><p>The request appears as a QR code and stays valid for five minutes.</p></li>
+              <li><button type="button">Your phone checks it, offline</button><p>One payment, from your account, expiring soon, on the right network. Anything else is refused before you can sign.</p></li>
+              <li><button type="button">You approve</button><p>Your signature goes back as a QR code. It fits this one payment and nothing else.</p></li>
+              <li><button type="button">The shop settles it</button><p>It checks the signature, pays the network fee and submits. You paid exactly 2 XLM.</p></li>
+            </ol>
+          </div>
+        </div>
       </section>
-      <p class="lead" style="font-size: 14px">Try both sides on two phones: open the customer page on one, set it up while online, then switch on airplane mode. Source: <a href="https://github.com/YigitEfe-DEV/deadzones" target="_blank" rel="noopener">github.com/YigitEfe-DEV/deadzones</a></p>
+
+      <section id="catch" aria-labelledby="catch-h">
+        <div class="wrap">
+          <h2 id="catch-h">There is a catch. One signature covers the whole transaction.</h2>
+          <p>A Stellar transaction can carry more than one operation. A dishonest shop can put a second one behind the payment, and your signature approves both.</p>
+        </div>
+      </section>
+
+      <section id="hidden" aria-label="The hidden operation">
+        <div id="hidden-view" class="view">
+          <div class="wrap">
+            <p id="hidden-said" aria-live="polite">What you see: a payment of 2 XLM to the shop.</p>
+            <label for="turn">Turn the payment around</label>
+            <input id="turn" type="range" min="-100" max="100" value="0" />
+          </div>
+        </div>
+        <div class="wrap weights">
+          <h2>We ran this attack on testnet. It worked.</h2>
+          <div class="told">
+            <p>The account belonged to one key. After one signature on "Pay 2 XLM", the shop held a key with weight 255 and could do anything with it.</p>
+            <p><a href="https://stellar.expert/explorer/testnet/tx/109bb7fd51b2dd7049172a53bacfc737b00e9c9ad750beee37561d095ec3c1d4">See the transaction on stellar.expert</a></p>
+          </div>
+          <dl class="scale" aria-label="Signing weight on the account, drawn to scale">
+            <div><dt>Your key</dt><dd><i style="--w: 1"></i>1</dd></div>
+            <div><dt>The shop's key</dt><dd><i style="--w: 255"></i>255</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section id="lab" aria-labelledby="lab-h">
+        <div class="wrap">
+          <div class="ask">
+            <h2 id="lab-h">Now you be the shop. Try to cheat.</h2>
+            <p>Pick a request. Your browser builds it as a real Stellar transaction and gives it to the same code that runs on the customer's phone.</p>
+            <fieldset>
+              <legend>Ask the customer to sign</legend>
+              <label><input type="radio" name="r" value="honest" /><span>An honest payment of 2 XLM</span></label>
+              <label><input type="radio" name="r" value="signer" checked /><span>The payment, plus your key on their account</span></label>
+              <label><input type="radio" name="r" value="merge" /><span>The payment, plus everything else they own</span></label>
+              <label><input type="radio" name="r" value="trust" /><span>The payment, plus a new trustline</span></label>
+              <label><input type="radio" name="r" value="twice" /><span>The same payment twice</span></label>
+              <label><input type="radio" name="r" value="stranger" /><span>A payment from someone else's account</span></label>
+              <label><input type="radio" name="r" value="hour" /><span>A payment you can submit an hour later</span></label>
+              <label><input type="radio" name="r" value="forever" /><span>A payment that never expires</span></label>
+              <label><input type="radio" name="r" value="fee" /><span>A payment with a 0.5 XLM fee</span></label>
+            </fieldset>
+          </div>
+          <div class="device">
+            <div class="glass">
+              <div class="top"><img src="/site/mark.svg" alt="" width="22" height="22" /><b>Deadzone</b><span>Offline</span></div>
+              <div id="verdict" role="status" aria-live="polite"><p>Loading the validator.</p></div>
+            </div>
+          </div>
+          <details><summary>The transaction it just checked</summary><code id="xdr"></code></details>
+        </div>
+      </section>
+
+      <section id="keys" aria-labelledby="keys-h">
+        <video id="doors" muted loop playsinline preload="metadata" poster="/site/doors.webp" aria-label="An orange key opens the door marked Pay, and fails at the doors marked Add a signer and Close account"><source src="/site/doors.mp4" type="video/mp4" /></video>
+        <div class="wrap">
+          <h2 id="keys-h">And if someone replaces the app?</h2>
+          <p>The key on your phone is not the key to your account. It is a second key with weight 1, and the Stellar network only lets that key pay. The master key stays in your own wallet.</p>
+          <table>
+            <caption>What we tried on testnet, and what happened</caption>
+            <thead><tr><th scope="col">We tried to</th><th scope="col">The network said</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Pay 2 XLM</th><td class="yes"><a href="https://stellar.expert/explorer/testnet/tx/eca04dd25f1e2dbc0ca6f113ba45544a0301e5690b626265e9d7d514038fa416">Settled</a></td></tr>
+              <tr><th scope="row">Add a signer</th><td class="no"><code>op_bad_auth</code></td></tr>
+              <tr><th scope="row">Close the account</th><td class="no"><code>op_bad_auth</code></td></tr>
+              <tr><th scope="row">Change the amount after signing</th><td class="no"><code>tx_bad_auth</code></td></tr>
+              <tr><th scope="row">Submit after it expired</th><td class="no"><code>tx_too_late</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="try" aria-labelledby="try-h">
+        <div class="wrap">
+          <div class="go">
+            <h2 id="try-h">Pay with two phones</h2>
+            <ol>
+              <li>On the first phone, open the customer app while you still have signal. It sets up a test account with 20 XLM.</li>
+              <li>Add it to the home screen, switch on airplane mode, and open it from there.</li>
+              <li>On the second phone, open the shop app, type an amount and scan.</li>
+            </ol>
+            <div class="row">
+              <a class="btn ink" href="./payer/">Open the customer app</a>
+              <a class="btn line" href="./merchant/">Open the shop app</a>
+            </div>
+            <p class="small">It runs on Stellar's test network, so the money isn't real. This is a prototype: don't use it with real funds.</p>
+          </div>
+          <figure><img src="/site/qr.svg" alt="QR code for efeyigit.me/deadzones" width="330" height="330" loading="lazy" /><figcaption>Scan to open this page on a phone</figcaption></figure>
+        </div>
+      </section>
     </main>
+
+    <footer>
+      <div class="wrap">
+        <a class="brand" href="./"><img src="/site/mark.svg" alt="" width="28" height="28" /><span>Deadzone</span></a>
+        <p>Open source under the MIT license. No server and no smart contract.</p>
+        <ul>
+          <li><a href="https://github.com/YigitEfe-DEV/deadzones">Source code</a></li>
+          <li><a href="https://github.com/YigitEfe-DEV/deadzones#evidence-on-testnet">Test results</a></li>
+          <li><a href="https://github.com/YigitEfe-DEV/deadzones/blob/main/docs/architecture.md">Architecture</a></li>
+        </ul>
+      </div>
+    </footer>
   </body>
 </html>

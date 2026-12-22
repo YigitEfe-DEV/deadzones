@@ -28,12 +28,16 @@
     "@stellar/stellar-sdk": "^17.5.0",
     "buffer": "^6.0.3",
     "qr-scanner": "^1.4.2",
-    "qrcode": "^1.5.4"
+    "qrcode": "^1.5.4",
+    "three": "^0.188.0"
   },
   "devDependencies": {
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@keystonehq/bc-ur-registry-stellar": "^0.0.4",
     "@types/node": "^24.19.5",
     "@types/qrcode": "^1.5.6",
+    "@types/three": "^0.188.0",
     "@vitejs/plugin-basic-ssl": "^2.3.0",
     "tsx": "^4.23.16",
     "typescript": "^7.1.2",

@@ -15,7 +15,7 @@ An **offline-payer settlement kit for Stellar**. The customer's phone stays in a
 [![Stellar](https://img.shields.io/badge/Stellar-testnet-7B3FE4)](https://stellar.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-**[Live demo](https://yigitefe-dev.github.io/deadzones/)** · **[Testnet evidence](#evidence-on-testnet)**
+**[Live demo](https://efeyigit.me/deadzones/)** · **[Testnet evidence](#evidence-on-testnet)**
 
 </div>
 
@@ -56,7 +56,7 @@ The customer's phone makes no network call between the camera and the signature.
 
 ## Try it
 
-**On two phones.** Open the [live demo](https://yigitefe-dev.github.io/deadzones/) on both.
+**On two phones.** Open the [live demo](https://efeyigit.me/deadzones/) on both.
 
 1. Customer phone, online: *I'm the customer* → *Create a testnet spending account*. This creates a 20 XLM testnet account and installs the phone's own key on it as the weight-1 signer. Add the page to the home screen.
 2. Switch the customer phone to airplane mode and reopen the app from its icon. It starts from its offline cache.

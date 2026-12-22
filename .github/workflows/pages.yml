@@ -1,6 +1,6 @@
 name: pages
 
-# Publishes the two apps to https://yigitefe-dev.github.io/deadzones/
+# Publishes the two apps to https://efeyigit.me/deadzones/
 # One-time: Settings > Pages > Source: GitHub Actions.
 on:
   push:
