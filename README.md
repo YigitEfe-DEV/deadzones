@@ -1,6 +1,10 @@
 <div align="center">
 
-<img src="assets/banner.png" alt="Deadzone" width="100%">
+<p>
+  <a href="https://efeyigit.me/deadzones/">
+    <img src="assets/hero.gif" alt="Deadzone: No carrier. Paid anyway." width="760">
+  </a>
+</p>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.png">
@@ -15,7 +19,7 @@ An **offline-payer settlement kit for Stellar**. The customer's phone stays in a
 [![Stellar](https://img.shields.io/badge/Stellar-testnet-7B3FE4)](https://stellar.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-**[Live demo](https://efeyigit.me/deadzones/)** · **[Testnet evidence](#evidence-on-testnet)**
+**[Live demo](https://efeyigit.me/deadzones/)** · **[Watch the film](https://efeyigit.me/deadzones/#film)** · **[Try to cheat it](https://efeyigit.me/deadzones/#lab)** · **[Testnet evidence](#evidence-on-testnet)**
 
 </div>
 
@@ -29,12 +33,49 @@ Air-gapped QR signing on Stellar already exists (xBull with a Keystone 3 Pro, Ai
 
 > A signature covers the whole transaction. A merchant can staple a `setOptions` behind the payment that adds the merchant as a signer. We ran it on testnet against an ordinary single-key account and it worked: the merchant became a weight-255 signer ([`109bb7fd…`](https://stellar.expert/explorer/testnet/tx/109bb7fd51b2dd7049172a53bacfc737b00e9c9ad750beee37561d095ec3c1d4)).
 
+<p align="center">
+  <a href="https://efeyigit.me/deadzones/#hidden">
+    <img src="assets/hidden-operation.gif" alt="Pay 2 XLM card turning around to reveal a hidden Add signer (weight 255) operation" width="720">
+  </a>
+  <br>
+  <em>What you see ("Pay 2 XLM") vs. what one signature approves when a hidden <code>setOptions</code> is stapled behind it.</em>
+</p>
+
 ## How Deadzone stops it, twice
 
-1. **On the phone, before signing.** A strict validator decodes the request and refuses anything but a single `payment` from the customer's own account, inside a validity window of at most ten minutes, on the network stored at setup. An operation whose source was left out is resolved to the transaction source before it is classified, so a hidden `setOptions` cannot slip through that way. Every refusal has a name (`OP_NOT_ALLOWED`, `WINDOW_TOO_LONG`, `NETWORK_MISMATCH`, …) and the screen shows which operation broke the rule. Nothing is signed.
-2. **On the ledger, even if the app is bypassed.** The key on the phone is not the account's master key. It is a second signer of weight 1, generated on the phone, on a small spending account whose thresholds are low 1, medium 1, high 2 and whose master key has weight 2. A weight-1 key can pay. It cannot add a signer, change a weight or merge the account; the network refuses with `op_bad_auth`. That is a consensus rule, so it holds even if this app is buggy or replaced.
+### 1. On the phone, before signing
+
+A strict validator decodes the request and refuses anything but a single `payment` from the customer's own account, inside a validity window of at most ten minutes, on the network stored at setup. An operation whose source was left out is resolved to the transaction source before it is classified, so a hidden `setOptions` cannot slip through that way. Every refusal has a name (`OP_NOT_ALLOWED`, `WINDOW_TOO_LONG`, `NETWORK_MISMATCH`, …) and the screen shows which operation broke the rule. Nothing is signed.
+
+<p align="center">
+  <a href="https://efeyigit.me/deadzones/#lab">
+    <img src="assets/try-to-cheat.jpg" alt="Interactive validator refusing a payment with a hidden signer operation (OP_NOT_ALLOWED)" width="760">
+  </a>
+  <br>
+  <em>Try to cheat the validator in your browser on the <a href="https://efeyigit.me/deadzones/#lab">live site</a> — it runs the exact code used on the customer's phone.</em>
+</p>
+
+### 2. On the ledger, even if the app is bypassed
+
+The key on the phone is not the account's master key. It is a second signer of weight 1, generated on the phone, on a small spending account whose thresholds are low 1, medium 1, high 2 and whose master key has weight 2. A weight-1 key can pay. It cannot add a signer, change a weight or merge the account; the network refuses with `op_bad_auth`. That is a consensus rule, so it holds even if this app is buggy or replaced.
+
+<p align="center">
+  <a href="https://efeyigit.me/deadzones/#keys">
+    <img src="assets/keys.gif" alt="Device key unlocking the Pay door while being rejected at Add a signer and Close account" width="600">
+  </a>
+  <br>
+  <em>The phone's weight-1 key can open <strong>Pay</strong>, and nothing else — Stellar rejects signer changes and account merges with <code>op_bad_auth</code>.</em>
+</p>
 
 ## How a payment goes
+
+<p align="center">
+  <a href="https://efeyigit.me/deadzones/#how">
+    <img src="assets/payment.gif" alt="Five-step QR payment exchange between an offline customer phone and an online shop phone" width="760">
+  </a>
+  <br>
+  <em>Five steps, screen to camera — nothing leaves the customer's phone over the air.</em>
+</p>
 
 ```mermaid
 sequenceDiagram
@@ -53,6 +94,16 @@ sequenceDiagram
 ```
 
 The customer's phone makes no network call between the camera and the signature. A test scans that code path and fails the build if `fetch`, `XMLHttpRequest`, `WebSocket` or Horizon ever appears in it.
+
+## Watch the film
+
+<p align="center">
+  <a href="https://efeyigit.me/deadzones/#film">
+    <img src="assets/film.gif" alt="Highlights from the 96-second Deadzone 3D film" width="640">
+  </a>
+  <br>
+  <em><a href="https://efeyigit.me/deadzones/#film">Watch the full 1:36 film with sound on the live site.</a></em>
+</p>
 
 ## Try it
 
