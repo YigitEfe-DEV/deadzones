@@ -87,7 +87,7 @@ sequenceDiagram
     M->>N: pre-flight: account exists, limited signer installed, balance covers it
     M->>C: SEP-7 tx request as a QR code, maxTime = now + 300 s
     Note over C: validator: one payment, from this account,<br/>window at most 600 s, testnet
-    C->>C: screen shows amount, payee, countdown; customer approves
+    C->>C: screen shows amount, payee, and countdown — customer approves
     C->>M: BC-UR stellar-signature QR, requestId = first 16 bytes of the tx hash
     M->>M: match the requestId, verify the signature against the open envelope
     M->>N: fee-bump (merchant pays the fee) and submit
